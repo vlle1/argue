@@ -33,8 +33,11 @@ additional premises can be connected to that same node. Double-click an attempt
 to ask the configured model whether its premises support its conclusion.
 Statement checks retain the model, check time, and justification in the node
 menu. **Canvas settings** groups AI configuration, undo/redo, local save/load,
-and JSON import/export. Graph changes, including AI results and imports, can be
-undone and redone.
+JSON canvas import/export, and argument-source import from a Markdown file or
+pasted text. Import uses the configured OpenRouter model to extract
+propositions and the logical connections expressed between them, then appends
+those statements and implication attempts to the current graph. Graph changes,
+including AI results and imports, can be undone and redone.
 
 Before the first deployment, a repository admin must enable GitHub Pages in
 **Settings → Pages** and set **Build and deployment → Source** to **GitHub
@@ -47,10 +50,12 @@ require that backend. AI checks are optional and use OpenRouter directly from
 the browser, so there is no server-side API key or shared AI budget.
 
 For AI checks, enter an OpenRouter API key and a model ID in the app's AI
-settings. The key stays in the current page's memory and is cleared on reload;
-requests are billed to the user's OpenRouter account. Prompts are sent to
-OpenRouter and the selected model provider, so this is not offline or
-end-to-end private. Do not enter a key on a shared device.
+settings. The key and model are saved automatically in the current browser's
+local storage; use **Delete saved AI settings** to remove them. Requests are
+billed to the user's OpenRouter account. Prompts are sent to OpenRouter and the
+selected model provider, so this is not offline or end-to-end private. Local
+storage is accessible to this site's scripts, so avoid saving a key on a shared
+device.
 
 This addresses issue #2's model-wiring question by using OpenRouter's
 OpenAI-compatible endpoint for a single user-provided key and selectable model

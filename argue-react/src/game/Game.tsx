@@ -9,7 +9,13 @@ import type {
 import type { ValidationMetadata } from "./types";
 import { StatementMenu } from "./StatementMenu";
 import { CanvasSettings } from "./CanvasSettings";
-import { requestVerdict } from "./openRouter";
+import { requestArgumentSource, requestVerdict } from "./openRouter";
+import {
+  DEFAULT_AI_MODEL,
+  deleteAISettings,
+  readAISettings,
+  saveAISettings,
+} from "./aiSettings";
 
 export type StatementState =
   | "None"
@@ -160,8 +166,8 @@ const Game = ({ root_statement }: { root_statement: string }) => {
   const [selectedNodeId, setSelectedNodeId] = useState<Index>("0");
   const [statementMenuOpen, setStatementMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [apiKey, setApiKey] = useState("");
-  const [model, setModel] = useState("openai/gpt-4o-mini");
+  const [aiSettings, setAISettings] = useState(readAISettings);
+  const { apiKey, model } = aiSettings;
   const [busy, setBusy] = useState(false);
   const [hasSavedGraph, setHasSavedGraph] = useState(
     savedCanvasExists
@@ -170,6 +176,33 @@ const Game = ({ root_statement }: { root_statement: string }) => {
     "Graph edits stay in this tab. Add an OpenRouter key to enable AI checks."
   );
   const nextNodeId = useRef(1);
+
+  const updateAISettings = (settings: typeof aiSettings) => {
+    setAISettings(settings);
+    try {
+      saveAISettings(settings);
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? `Could not save AI settings: ${error.message}`
+          : "Could not save AI settings."
+      );
+    }
+  };
+
+  const forgetAISettings = () => {
+    setAISettings({ apiKey: "", model: DEFAULT_AI_MODEL });
+    try {
+      deleteAISettings();
+      setNotice("Saved OpenRouter key and model were deleted.");
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? `Could not delete saved AI settings: ${error.message}`
+          : "Could not delete saved AI settings."
+      );
+    }
+  };
 
   const addStatement = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -505,6 +538,112 @@ const Game = ({ root_statement }: { root_statement: string }) => {
     }
   };
 
+  const canStartArgumentImport = () => {
+    if (!apiKey.trim()) {
+      setNotice("Enter an OpenRouter API key in AI settings to import an argument.");
+      return false;
+    }
+    if (!model.trim()) {
+      setNotice("Enter an OpenRouter model ID in AI settings.");
+      return false;
+    }
+    if (busy) {
+      setNotice("Wait for the current AI request to finish.");
+      return false;
+    }
+    return true;
+  };
+
+  const processArgumentSource = async (source: string, sourceName: string) => {
+    if (!source.trim()) {
+      setNotice("The argument source is empty.");
+      return;
+    }
+
+    setBusy(true);
+    setNotice("Reading and structuring the argument source...");
+    try {
+      const argument = await requestArgumentSource({
+        apiKey: apiKey.trim(),
+        model: model.trim(),
+        markdown: source,
+      });
+      const statementIds = argument.statements.map(
+        () => `statement-${nextNodeId.current++}`
+      );
+      const importedNodes: GameNode[] = argument.statements.map(
+        (text, index) => ({
+          id: statementIds[index],
+          statement: text,
+          state: "None",
+          kind: "statement",
+        })
+      );
+      const importedLinks: GraphData["links"] = [];
+      argument.inferences.forEach((inference) => {
+        const proofId = `proof-${nextNodeId.current++}`;
+        importedNodes.push({
+          id: proofId,
+          statement: "⇒",
+          state: "None",
+          kind: "implication",
+        });
+        inference.premises.forEach((premiseIndex) => {
+          importedLinks.push({
+            source: statementIds[premiseIndex],
+            target: proofId,
+          });
+        });
+        importedLinks.push({
+          source: proofId,
+          target: statementIds[inference.conclusion],
+        });
+      });
+      dispatch({
+        type: "update",
+        update: (current) => ({
+          ...current,
+          nodes: [...current.nodes, ...importedNodes],
+          links: [...current.links, ...importedLinks],
+        }),
+      });
+      setNotice(
+        `Imported ${argument.statements.length} statements and ${argument.inferences.length} logical connections from ${sourceName}.`
+      );
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? `Could not import argument: ${error.message}`
+          : "Could not import argument."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const importArgumentText = (source: string) => {
+    if (!canStartArgumentImport()) return false;
+    void processArgumentSource(source, "pasted text");
+    return true;
+  };
+
+  const importArgumentFile = async (file: File) => {
+    if (!/\.(md|markdown)$/i.test(file.name)) {
+      setNotice("Choose a Markdown argument source (.md or .markdown).");
+      return;
+    }
+    if (!canStartArgumentImport()) return;
+    try {
+      await processArgumentSource(await file.text(), file.name);
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? `Could not read argument source: ${error.message}`
+          : "Could not read argument source."
+      );
+    }
+  };
+
   return (
     <div className="game-view">
       <header className="game-toolbar">
@@ -592,6 +731,8 @@ const Game = ({ root_statement }: { root_statement: string }) => {
           onSave={saveCanvas}
           onLoad={loadCanvas}
           onImport={(file) => void importCanvas(file)}
+          onImportArgument={(file) => void importArgumentFile(file)}
+          onImportArgumentText={importArgumentText}
           onExport={exportCanvas}
           onUndo={() => dispatch({ type: "undo" })}
           onRedo={() => dispatch({ type: "redo" })}
@@ -599,8 +740,13 @@ const Game = ({ root_statement }: { root_statement: string }) => {
           canRedo={history.future.length > 0}
           apiKey={apiKey}
           model={model}
-          onApiKeyChange={setApiKey}
-          onModelChange={setModel}
+          onApiKeyChange={(value) =>
+            updateAISettings({ ...aiSettings, apiKey: value })
+          }
+          onModelChange={(value) =>
+            updateAISettings({ ...aiSettings, model: value })
+          }
+          onDeleteAISettings={forgetAISettings}
           notice={notice}
         />
       )}

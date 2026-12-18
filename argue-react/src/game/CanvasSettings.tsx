@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { GraphData } from "./Canvas";
 
 export function CanvasSettings({
@@ -8,6 +8,8 @@ export function CanvasSettings({
   onSave,
   onLoad,
   onImport,
+  onImportArgument,
+  onImportArgumentText,
   onExport,
   onUndo,
   onRedo,
@@ -17,6 +19,7 @@ export function CanvasSettings({
   model,
   onApiKeyChange,
   onModelChange,
+  onDeleteAISettings,
   notice,
 }: {
   graphData: GraphData;
@@ -25,6 +28,8 @@ export function CanvasSettings({
   onSave: () => void;
   onLoad: () => void;
   onImport: (file: File) => void;
+  onImportArgument: (file: File) => void;
+  onImportArgumentText: (text: string) => boolean;
   onExport: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -34,9 +39,11 @@ export function CanvasSettings({
   model: string;
   onApiKeyChange: (value: string) => void;
   onModelChange: (value: string) => void;
+  onDeleteAISettings: () => void;
   notice: string;
 }) {
   const closeButton = useRef<HTMLButtonElement>(null);
+  const [argumentText, setArgumentText] = useState("");
 
   useEffect(() => {
     closeButton.current?.focus();
@@ -90,7 +97,7 @@ export function CanvasSettings({
               Export JSON
             </button>
             <label className="file-import">
-              Import JSON
+              Import canvas JSON
               <input
                 type="file"
                 accept="application/json,.json"
@@ -102,9 +109,46 @@ export function CanvasSettings({
                 }}
               />
             </label>
+            <label className="file-import">
+              Import argument Markdown
+              <input
+                type="file"
+                accept="text/markdown,.md,.markdown"
+                aria-label="Import argument Markdown"
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) onImportArgument(file);
+                  event.currentTarget.value = "";
+                }}
+              />
+            </label>
           </div>
+          <label>
+            Paste argument source
+            <textarea
+              aria-label="Pasted argument source"
+              rows={5}
+              value={argumentText}
+              onChange={(event) => setArgumentText(event.target.value)}
+              placeholder="Paste argument text or Markdown here"
+            />
+          </label>
+          <button
+            type="button"
+            disabled={!argumentText.trim()}
+            onClick={() => {
+              if (onImportArgumentText(argumentText)) setArgumentText("");
+            }}
+          >
+            Import pasted argument
+          </button>
           <p>
             {graphData.nodes.length} nodes and {graphData.links.length} links
+          </p>
+          <p>
+            Import a Markdown argument source to extract its statements and
+            logical connections with the configured model. Imported argument
+            content is added to the current canvas.
           </p>
         </section>
 
@@ -130,9 +174,13 @@ export function CanvasSettings({
             />
           </label>
           <p>
-            The key stays in this tab's memory and is sent directly to
-            OpenRouter. AI usage is billed to your OpenRouter account.
+            The key and model are saved automatically in this browser and sent
+            directly to OpenRouter for requests. AI usage is billed to your
+            OpenRouter account. Avoid saving a key on a shared device.
           </p>
+          <button type="button" onClick={onDeleteAISettings}>
+            Delete saved AI settings
+          </button>
           <a href="https://openrouter.ai/models" target="_blank" rel="noreferrer">
             Browse available models
           </a>
