@@ -2,25 +2,53 @@
 A web-app where you prove statements using logic and chat-gpt.\
 The frontend uses react-force-graph to visualize the statements and their relations.
 
-### Setup:
-1. Dependencies: npm, rust
-2. in `.\argue-react`:
-   1. `npm install`
-   2. configure .env
-   3. `npm run build`
-3. configure .env
-4. Put your openai api key in new file `openai.key`
+### Run locally
+
+The browser app only requires Node.js and npm:
+
+1. In `argue-react`, run `npm install`.
+2. Run `npm start`.
+
+No Rust server, `.env` file, or `openai.key` is required. To use AI checks,
+enter your OpenRouter key in the app's AI settings.
 
 ### run Client only
 run `npm start` in argue-react
 
-### run Server
-run `cargo run` in root folder
+### Legacy Rust server
+
+The Rust server can still be started with `cargo run` from `backend`, but the
+current Pages app does not use it.
+
+## GitHub Pages deployment
+
+The `argue-react` client is built and deployed automatically to GitHub Pages
+when changes are pushed to `main`. The workflow also supports manual runs from
+the Actions tab.
+
+GitHub Pages hosts the static app only; it does not run the Rust backend. The
+current `argue-react` client keeps the graph in browser memory and does not
+require that backend. AI checks are optional and use OpenRouter directly from
+the browser, so there is no server-side API key or shared AI budget.
+
+For AI checks, enter an OpenRouter API key and a model ID in the app's AI
+settings. The key stays in the current page's memory and is cleared on reload;
+requests are billed to the user's OpenRouter account. Prompts are sent to
+OpenRouter and the selected model provider, so this is not offline or
+end-to-end private. Do not enter a key on a shared device.
+
+This addresses issue #2's model-wiring question by using OpenRouter's
+OpenAI-compatible endpoint for a single user-provided key and selectable model
+IDs. Alternatives are a server-side proxy (keeps provider credentials off the
+browser but requires a backend and quota enforcement) or a local browser model
+(no hosted AI account, but requires model downloads and suitable browser
+hardware). Without OpenRouter or another model service, graph editing still
+works but AI checks are unavailable.
 
 
 ## Documentation
 
-## Client ws-messages
+## Legacy client/server WebSocket protocol
 ```json
 "GetGameState"
 {"Add":{"statement":"..."}}

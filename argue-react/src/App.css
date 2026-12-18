@@ -67,3 +67,51 @@ body {
 .abs-in:focus {
   outline: none;
 }
+
+.game-view .abs-title {
+  top: 0;
+  padding: 0 1rem;
+}
+.game-view .abs-debug {
+  top: auto;
+  bottom: 1rem;
+}
+.game-settings {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  right: 1rem;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 0.75rem;
+  text-align: left;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid currentColor;
+}
+.game-settings summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.game-settings label {
+  display: block;
+  margin-top: 0.75rem;
+}
+.game-settings input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+}
+.game-settings p {
+  font-size: 0.85rem;
+}
+.game-notice {
+  position: absolute;
+  z-index: 2;
+  top: 3.5rem;
+  left: 1rem;
+  max-width: min(32rem, calc(100vw - 2rem));
+  padding: 0.5rem;
+  background: var(--background);
+}
