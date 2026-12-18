@@ -17,13 +17,13 @@ const LandingPage = ({setStatement}: {setStatement: React.Dispatch<React.SetStat
   return (
     <div className="LandingPage">
       <h1>Welcome to argue-GPT!</h1>
-      { process.env.TESTVAR }
       <p>Enter a statement you want to argue for...</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           const formData = new FormData(e.target as HTMLFormElement);
-          setStatement(formData.get("expression")?.toString() || "");
+          const expression = formData.get("expression")?.toString().trim() || "";
+          if (expression) setStatement(expression);
         }}
       >
         <input
@@ -31,20 +31,21 @@ const LandingPage = ({setStatement}: {setStatement: React.Dispatch<React.SetStat
           placeholder=""
           name="expression"
           className="abs-in"
+          required
         ></input>
       </form>
       <h2>
         How to use argue-GPT...
       </h2>
-      <p>First, you create a root statement. This is the statement you want to argue for (using ChatGPT as "judge").</p>
+      <p>First, create a root statement that you want to argue for. AI checks are optional and use the model selected in AI settings.</p>
       <p>Add more statements using the input field.</p>
       <p><strong>Click on two nodes</strong> to add a "if-then-connection".</p>
-      <p><strong>Double-click node</strong> to see if the AI accepts the statement by itself (as "Fact")</p>
+      <p><strong>Click a selected node again</strong> to ask the AI whether the statement is a fact.</p>
       <p><strong>Right-click node</strong> to see if the AI accepts the statement as a logical consequence of all incoming edges.</p>
       <p><strong>Right-click edge</strong> to remove the edge.</p>
       <p>See, if you can convince the AI of your root statement!</p>
       <h2>NOTE</h2>
-      <p>This is a PROTOTYPE, further UI may be added. <strong>Open the console</strong>, as some important information (f.ex. AI responses) is only printed there!</p>
+      <p>This is a prototype. The graph runs in your browser without a backend; AI checks are optional and require your own OpenRouter API key.</p>
     </div>
   );
 }

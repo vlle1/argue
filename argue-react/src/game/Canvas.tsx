@@ -1,6 +1,6 @@
 import { ForceGraph2D } from "react-force-graph";
 import { css_val } from "../util/util";
-import { StatementState } from "./Game";
+import type { StatementState } from "./Game";
 import { useEffect, useState } from "react";
 
 export type Index = string;
