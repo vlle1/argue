@@ -35,8 +35,6 @@ jobs:
       - name: Configure GitHub Pages
         id: pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Remove local environment files before public build
         run: rm -f .env .env.local .env.production .env.production.local
