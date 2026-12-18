@@ -5,7 +5,7 @@
   --selected-node-bg: #24a0e2;
   --fact-color: #0bdc00;
   --none-color: #1f1f1f;
-  --implied-unproven-color: #0825ff;
+  --implied-unproven-color: #b91c1c;
   --implied-proven-color: #149061;
 }
 @media (prefers-color-scheme: dark) {
@@ -16,7 +16,7 @@
     --selected-node-bg: #24a0e2;
     --fact-color: #5fed00;
     --none-color: #d0d0d0;
-    --implied-unproven-color: #2f64d6;
+    --implied-unproven-color: #ef4444;
     --implied-proven-color: #149061;
   }
   input {
@@ -84,6 +84,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  flex-wrap: wrap;
   min-height: 3.5rem;
   padding: 0.5rem 1rem;
   background: var(--background);
@@ -225,6 +226,78 @@ body {
 }
 .statement-menu-header h2 {
   margin: 0.25rem 0 1rem;
+}
+.canvas-settings {
+  width: min(32rem, 100%);
+}
+.settings-group {
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(128 128 128 / 45%);
+}
+.settings-group h3 {
+  margin: 0.25rem 0 0.75rem;
+}
+.settings-group > label {
+  display: block;
+  margin: 0.75rem 0;
+  font-weight: 600;
+}
+.settings-group input:not([type="file"]) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.6rem;
+  color: var(--text);
+  background: var(--node-bg);
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  font: inherit;
+}
+.settings-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.file-import {
+  box-sizing: border-box;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin: 0 !important;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  font-weight: 400 !important;
+}
+.file-import input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+.settings-group p {
+  font-size: 0.9rem;
+}
+.selected-statement {
+  overflow-wrap: anywhere;
+}
+.validation-details {
+  margin-top: 1.25rem;
+  padding: 0.75rem;
+  border: 1px solid rgb(128 128 128 / 45%);
+  border-radius: 0.35rem;
+}
+.validation-details h3 {
+  margin: 0 0 0.5rem;
+}
+.validation-details p {
+  margin: 0.4rem 0;
+  overflow-wrap: anywhere;
 }
 .statement-menu label {
   display: block;
