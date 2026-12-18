@@ -68,18 +68,108 @@ body {
   outline: none;
 }
 
-.game-view .abs-title {
-  top: 0;
-  padding: 0 1rem;
+.game-view {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--text);
+}
+.game-toolbar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--background);
+}
+.game-toolbar h1 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.statement-menu-trigger,
+.game-footer button,
+.statement-menu button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.85rem;
+  color: var(--text);
+  background: var(--node-bg);
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.game-footer button:disabled,
+.statement-menu button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.game-canvas-area {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.game-canvas-area > div {
+  width: 100% !important;
+  height: 100% !important;
+}
+.game-canvas-area canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+.game-footer {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  padding: 0.5rem max(1rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  background: var(--background);
+}
+.game-view .game-notice {
+  position: static;
+  max-width: 100%;
+  margin: 0 auto 0.4rem;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .game-view .abs-debug {
-  top: auto;
-  bottom: 1rem;
+  position: static;
+  display: flex;
+  width: 100%;
+  gap: 0.5rem;
+  padding: 0;
+}
+.game-view .abs-in {
+  box-sizing: border-box;
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  font-size: 1rem;
 }
 .game-settings {
   position: absolute;
   z-index: 2;
-  top: 1rem;
+  top: 4.25rem;
   right: 1rem;
   width: min(20rem, calc(100vw - 2rem));
   padding: 0.75rem;
@@ -106,12 +196,144 @@ body {
 .game-settings p {
   font-size: 0.85rem;
 }
-.game-notice {
+.statement-menu-backdrop {
   position: absolute;
-  z-index: 2;
-  top: 3.5rem;
-  left: 1rem;
-  max-width: min(32rem, calc(100vw - 2rem));
-  padding: 0.5rem;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgb(0 0 0 / 45%);
+}
+.statement-menu {
+  box-sizing: border-box;
+  width: min(28rem, 100%);
+  height: 100%;
+  padding: max(1rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom))
+    1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
   background: var(--background);
+}
+.statement-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.statement-menu-header h2 {
+  margin: 0.25rem 0 1rem;
+}
+.statement-menu label {
+  display: block;
+  margin: 0.75rem 0;
+  font-weight: 600;
+}
+.statement-menu select,
+.statement-menu textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.35rem;
+  padding: 0.6rem;
+  color: var(--text);
+  background: var(--node-bg);
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  font: inherit;
+}
+.statement-menu textarea {
+  resize: vertical;
+}
+.statement-edit-form {
+  display: grid;
+  gap: 0.5rem;
+}
+.statement-menu-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.statement-menu-actions .danger-button {
+  grid-column: 1 / -1;
+}
+.statement-menu .danger-button {
+  color: #b42318;
+}
+.statement-menu-hint {
+  font-size: 0.9rem;
+}
+.statement-connections {
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(128 128 128 / 45%);
+}
+.statement-connections h3 {
+  margin: 0.5rem 0;
+}
+.statement-connections form {
+  display: grid;
+  gap: 0.25rem;
+}
+.connection-list {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.connection-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid rgb(128 128 128 / 30%);
+}
+.connection-list li span {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .game-toolbar {
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.4rem 0.65rem;
+  }
+  .game-toolbar h1 {
+    font-size: 1rem;
+  }
+  .statement-menu-trigger {
+    flex-shrink: 0;
+    min-height: 2.6rem;
+    padding: 0.4rem 0.65rem;
+  }
+  .game-canvas-area {
+    inset: 0;
+  }
+  .game-footer {
+    padding-top: 0.45rem;
+  }
+  .game-view .game-notice {
+    font-size: 0.75rem;
+  }
+  .game-settings {
+    top: 3.5rem;
+    right: 0.5rem;
+    width: min(20rem, calc(100vw - 1rem));
+  }
+  .statement-menu-backdrop {
+    align-items: flex-end;
+  }
+  .statement-menu {
+    width: 100%;
+    height: min(88dvh, 48rem);
+    padding: 1rem max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+    border-radius: 1rem 1rem 0 0;
+  }
 }

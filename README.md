@@ -26,6 +26,9 @@ The `argue-react` client is built and deployed automatically to GitHub Pages
 when changes are pushed to `main`. The workflow also supports manual runs from
 the Actions tab.
 
+The responsive canvas includes a **Statements** menu for editing and deleting
+statements and creating or removing connections, including on touch devices.
+
 GitHub Pages hosts the static app only; it does not run the Rust backend. The
 current `argue-react` client keeps the graph in browser memory and does not
 require that backend. AI checks are optional and use OpenRouter directly from
