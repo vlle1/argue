@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Canvas, GraphData, Index, Node } from "./Canvas";
+import { Canvas } from "./Canvas";
+import type { GraphData, Index, Node } from "./Canvas";
+import { StatementMenu } from "./StatementMenu";
 import { requestVerdict } from "./openRouter";
 
 export type StatementState =
@@ -26,6 +28,8 @@ const Game = ({ root_statement }: { root_statement: string }) => {
     rootId: "0",
   }));
   const [statement, setStatement] = useState("");
+  const [selectedNodeId, setSelectedNodeId] = useState<Index>("0");
+  const [statementMenuOpen, setStatementMenuOpen] = useState(false);
   const [apiKey, setApiKey] = useState("");
   const [model, setModel] = useState("openai/gpt-4o-mini");
   const [busy, setBusy] = useState(false);
@@ -44,6 +48,7 @@ const Game = ({ root_statement }: { root_statement: string }) => {
       ...current,
       nodes: [...current.nodes, { id, statement: text, state: "None" }],
     }));
+    setSelectedNodeId(id);
     setStatement("");
   };
 
@@ -53,17 +58,18 @@ const Game = ({ root_statement }: { root_statement: string }) => {
       return;
     }
 
-    const exists = graphData.links.some(
-      (link) =>
-        linkNodeId(link.source) === premise &&
-        linkNodeId(link.target) === conclusion
-    );
-    if (exists) return;
-
-    setGraphData((current) => ({
-      ...current,
-      links: [...current.links, { source: premise, target: conclusion }],
-    }));
+    setGraphData((current) => {
+      const exists = current.links.some(
+        (link) =>
+          linkNodeId(link.source) === premise &&
+          linkNodeId(link.target) === conclusion
+      );
+      if (exists) return current;
+      return {
+        ...current,
+        links: [...current.links, { source: premise, target: conclusion }],
+      };
+    });
   };
 
   const removeLink = (premise: Index, conclusion: Index) => {
@@ -75,6 +81,37 @@ const Game = ({ root_statement }: { root_statement: string }) => {
           linkNodeId(link.target) !== conclusion
       ),
     }));
+  };
+
+  const editStatement = (id: Index, text: string) => {
+    setGraphData((current) => ({
+      ...current,
+      nodes: current.nodes.map((node) =>
+        node.id === id ? { ...node, statement: text, state: "None" } : node
+      ),
+    }));
+    setNotice("Statement updated.");
+  };
+
+  const deleteStatement = (id: Index) => {
+    const remainingNodes = graphData.nodes.filter((node) => node.id !== id);
+    if (remainingNodes.length === 0) {
+      setNotice("The graph must contain at least one statement.");
+      return;
+    }
+    const nextRootId =
+      graphData.rootId === id ? remainingNodes[0].id : graphData.rootId;
+    setGraphData((current) => ({
+      ...current,
+      nodes: current.nodes.filter((node) => node.id !== id),
+      rootId: nextRootId,
+      links: current.links.filter(
+        (link) =>
+          linkNodeId(link.source) !== id && linkNodeId(link.target) !== id
+      ),
+    }));
+    if (selectedNodeId === id) setSelectedNodeId(nextRootId);
+    setNotice("Statement and its connections deleted.");
   };
 
   const checkStatement = async (id: Index, implication: boolean) => {
@@ -153,29 +190,76 @@ const Game = ({ root_statement }: { root_statement: string }) => {
 
   return (
     <div className="game-view">
-      <h1 className="abs-title">Argue: “{root_statement}”</h1>
-      <Canvas
-        graphData={graphData}
-        onBackgroundRightClick={() => undefined}
-        onNodeRightClick={(_, id) => {
-          void checkStatement(id, true);
-        }}
-        linkNodes={linkNodes}
-        onLinkRightClick={removeLink}
-        directProve={(id) => {
-          void checkStatement(id, false);
-        }}
-      />
-      <form className="abs-debug" onSubmit={addStatement}>
-        <input
-          aria-label="New statement"
-          type="text"
-          placeholder="Add a statement"
-          value={statement}
-          onChange={(event) => setStatement(event.target.value)}
-          className="abs-in"
+      <header className="game-toolbar">
+        <h1>
+          Argue: “
+          {graphData.nodes.find((node) => node.id === graphData.rootId)
+            ?.statement ?? root_statement}
+          ”
+        </h1>
+        <button
+          type="button"
+          className="statement-menu-trigger"
+          onClick={() => setStatementMenuOpen(true)}
+        >
+          Statements
+        </button>
+      </header>
+      <div className="game-canvas-area">
+        <Canvas
+          graphData={graphData}
+          onBackgroundRightClick={() => undefined}
+          onNodeRightClick={(_, id) => {
+            setSelectedNodeId(id);
+            void checkStatement(id, true);
+          }}
+          linkNodes={linkNodes}
+          onLinkRightClick={removeLink}
+          directProve={(id) => {
+            setSelectedNodeId(id);
+            void checkStatement(id, false);
+          }}
         />
-      </form>
+      </div>
+      <div className="game-footer">
+        <p className="game-notice" role="status" aria-live="polite">
+          {busy ? "Checking… " : ""}
+          {notice}
+        </p>
+        <form className="abs-debug" onSubmit={addStatement}>
+          <input
+            aria-label="New statement"
+            type="text"
+            placeholder="Add a statement"
+            value={statement}
+            onChange={(event) => setStatement(event.target.value)}
+            className="abs-in"
+          />
+          <button type="submit" disabled={!statement.trim()}>
+            Add
+          </button>
+        </form>
+      </div>
+      {statementMenuOpen && (
+        <StatementMenu
+          graphData={graphData}
+          selectedId={selectedNodeId}
+          onClose={() => setStatementMenuOpen(false)}
+          onSelect={setSelectedNodeId}
+          onEdit={editStatement}
+          onDelete={deleteStatement}
+          onLink={linkNodes}
+          onUnlink={removeLink}
+          onCheckFact={(id) => {
+            setStatementMenuOpen(false);
+            void checkStatement(id, false);
+          }}
+          onCheckImplication={(id) => {
+            setStatementMenuOpen(false);
+            void checkStatement(id, true);
+          }}
+        />
+      )}
       <details className="game-settings">
         <summary>AI settings</summary>
         <label>
@@ -209,10 +293,6 @@ const Game = ({ root_statement }: { root_statement: string }) => {
           AI usage is billed to your OpenRouter account.
         </p>
       </details>
-      <p className="game-notice" role="status" aria-live="polite">
-        {busy ? "Checking… " : ""}
-        {notice}
-      </p>
     </div>
   );
 };

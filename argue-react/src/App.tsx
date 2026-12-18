@@ -39,9 +39,9 @@ const LandingPage = ({setStatement}: {setStatement: React.Dispatch<React.SetStat
       </h2>
       <p>First, create a root statement that you want to argue for. AI checks are optional and use the model selected in AI settings.</p>
       <p>Add more statements using the input field.</p>
-      <p><strong>Click on two nodes</strong> to add a "if-then-connection".</p>
+      <p><strong>Open Statements</strong> to edit or delete statements and link or unlink connections. On desktop, clicking two nodes also creates a connection.</p>
       <p><strong>Click a selected node again</strong> to ask the AI whether the statement is a fact.</p>
-      <p><strong>Right-click node</strong> to see if the AI accepts the statement as a logical consequence of all incoming edges.</p>
+      <p><strong>Right-click node or use Statements</strong> to see if the AI accepts the statement as a logical consequence of all incoming edges.</p>
       <p><strong>Right-click edge</strong> to remove the edge.</p>
       <p>See, if you can convince the AI of your root statement!</p>
       <h2>NOTE</h2>

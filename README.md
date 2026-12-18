@@ -26,6 +26,9 @@ The `argue-react` client is built and deployed automatically to GitHub Pages
 when changes are pushed to `main`. The workflow also supports manual runs from
 the Actions tab.
 
+The responsive canvas includes a **Statements** menu for editing and deleting
+statements and creating or removing connections, including on touch devices.
+
 Before the first deployment, a repository admin must enable GitHub Pages in
 **Settings → Pages** and set **Build and deployment → Source** to **GitHub
 Actions**. The workflow token can deploy the site but cannot create its initial
