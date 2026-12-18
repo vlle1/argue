@@ -12,52 +12,47 @@ const graphData: GraphData = {
 };
 
 function renderMenu(selectedId = "premise", data = graphData) {
-  const props = {
+  const callbacks = {
     graphData: data,
     selectedId,
     onClose: jest.fn(),
-    onSelect: jest.fn(),
     onEdit: jest.fn(),
     onDelete: jest.fn(),
     onLink: jest.fn(),
     onUnlink: jest.fn(),
     onCheckFact: jest.fn(),
-    onCheckImplication: jest.fn(),
   };
-  render(<StatementMenu {...props} />);
-  return props;
+  render(<StatementMenu {...callbacks} />);
+  return callbacks;
 }
 
 test("edits and deletes the selected statement", () => {
-  const props = renderMenu();
+  const utils = renderMenu();
 
   fireEvent.change(screen.getByLabelText("Edit statement"), {
     target: { value: "Updated premise" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Save statement" }));
-  expect(props.onEdit).toHaveBeenCalledWith("premise", "Updated premise");
+  expect(utils.onEdit).toHaveBeenCalledWith("premise", "Updated premise");
 
   fireEvent.click(screen.getByRole("button", { name: "Delete statement" }));
-  expect(props.onDelete).toHaveBeenCalledWith("premise");
+  expect(utils.onDelete).toHaveBeenCalledWith("premise");
 });
 
 test("allows linking and unlinking statements", () => {
-  const props = renderMenu();
+  const utils = renderMenu();
 
   fireEvent.click(screen.getByRole("button", { name: "Link statements" }));
-  expect(props.onLink).toHaveBeenCalledWith("premise", "root");
+  expect(utils.onLink).toHaveBeenCalledWith("premise", "root");
 
   fireEvent.click(
     screen.getByRole("button", {
       name: "Unlink A premise from Root statement",
     })
   );
-  expect(props.onUnlink).toHaveBeenCalledWith("premise", "root");
+  expect(utils.onUnlink).toHaveBeenCalledWith("premise", "root");
 
-  fireEvent.change(screen.getByLabelText("Select statement"), {
-    target: { value: "root" },
-  });
-  expect(props.onSelect).toHaveBeenCalledWith("root");
+  expect(screen.queryByLabelText("Select statement")).not.toBeInTheDocument();
 });
 
 test("allows deleting the root if another node remains", () => {
@@ -77,4 +72,26 @@ test("requires at least one statement to remain", () => {
   expect(
     screen.getByRole("button", { name: "Delete statement" })
   ).toBeDisabled();
+});
+
+test("shows validation metadata in the node menu", () => {
+  render(
+    <StatementMenu
+      graphData={graphData}
+      selectedId="premise"
+      selectedValidation={{
+        model: "test/model",
+        timestamp: "2026-01-02T03:04:05.000Z",
+        justification: "The premise is supported.",
+      }}
+      onClose={jest.fn()}
+      onEdit={jest.fn()}
+      onDelete={jest.fn()}
+      onLink={jest.fn()}
+      onUnlink={jest.fn()}
+      onCheckFact={jest.fn()}
+    />
+  );
+  expect(screen.getByText("test/model")).toBeInTheDocument();
+  expect(screen.getByText("The premise is supported.")).toBeInTheDocument();
 });

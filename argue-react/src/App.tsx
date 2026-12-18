@@ -39,9 +39,11 @@ const LandingPage = ({setStatement}: {setStatement: React.Dispatch<React.SetStat
       </h2>
       <p>First, create a root statement that you want to argue for. AI checks are optional and use the model selected in AI settings.</p>
       <p>Add more statements using the input field.</p>
-      <p><strong>Open Statements</strong> to edit or delete statements and link or unlink connections. On desktop, clicking two nodes also creates a connection.</p>
-      <p><strong>Click a selected node again</strong> to ask the AI whether the statement is a fact.</p>
-      <p><strong>Right-click node or use Statements</strong> to see if the AI accepts the statement as a logical consequence of all incoming edges.</p>
+      <p><strong>Long-press a statement</strong> to edit or delete it and inspect its validation metadata. On desktop, right-click opens the same menu; on touch devices, tap a statement twice to open it.</p>
+      <p><strong>Click two statements</strong> to create an implication attempt between them. Click additional premises and that attempt to bundle premises into the same attempt.</p>
+      <p><strong>Double-click an implication node (⇒)</strong> to ask the AI whether its premises support its conclusion.</p>
+      <p>Use <strong>Check as fact</strong> in a statement's menu to ask the AI whether it is true.</p>
+      <p>Open <strong>Canvas settings</strong> to undo or redo, save locally, or import/export the complete graph.</p>
       <p><strong>Right-click edge</strong> to remove the edge.</p>
       <p>See, if you can convince the AI of your root statement!</p>
       <h2>NOTE</h2>

@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import type { GraphData, Index, Node } from "./Canvas";
+import type {
+  GraphData,
+  Index,
+  Node,
+} from "./Canvas";
+import type { ValidationMetadata } from "./types";
 
 function linkNodeId(value: Index | Node): Index {
   return typeof value === "string" ? value : value.id;
@@ -9,29 +14,30 @@ function linkNodeId(value: Index | Node): Index {
 export function StatementMenu({
   graphData,
   selectedId,
+  selectedValidation,
   onClose,
-  onSelect,
   onEdit,
   onDelete,
   onLink,
   onUnlink,
   onCheckFact,
-  onCheckImplication,
 }: {
   graphData: GraphData;
   selectedId: Index;
+  selectedValidation?: ValidationMetadata;
   onClose: () => void;
-  onSelect: (id: Index) => void;
   onEdit: (id: Index, statement: string) => void;
   onDelete: (id: Index) => void;
   onLink: (premise: Index, conclusion: Index) => void;
   onUnlink: (premise: Index, conclusion: Index) => void;
   onCheckFact: (id: Index) => void;
-  onCheckImplication: (id: Index) => void;
 }) {
   const selectedNode =
     graphData.nodes.find((node) => node.id === selectedId) ??
     graphData.nodes[0];
+  const isImplication = selectedNode?.id.startsWith("proof-") ?? false;
+  const onlyStatementRemains =
+    graphData.nodes.filter((node) => !node.id.startsWith("proof-")).length === 1;
   const [draft, setDraft] = useState(selectedNode?.statement ?? "");
   const [premiseId, setPremiseId] = useState(selectedNode?.id ?? "");
   const [conclusionId, setConclusionId] = useState(
@@ -78,10 +84,10 @@ export function StatementMenu({
         className="statement-menu"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="statement-menu-title"
+        aria-labelledby="node-menu-title"
       >
         <header className="statement-menu-header">
-          <h2 id="statement-menu-title">Statement menu</h2>
+          <h2 id="node-menu-title">Node menu</h2>
           <button
             type="button"
             onClick={onClose}
@@ -92,55 +98,57 @@ export function StatementMenu({
           </button>
         </header>
 
-        <label>
-          Select statement
-          <select
-            value={selectedNode?.id ?? ""}
-            onChange={(event) => onSelect(event.target.value)}
-          >
-            {graphData.nodes.map((node) => (
-              <option key={node.id} value={node.id}>
-                {node.id === graphData.rootId ? "Root: " : ""}
-                {node.statement}
-              </option>
-            ))}
-          </select>
-        </label>
-
         {selectedNode && (
           <>
-            <form className="statement-edit-form" onSubmit={saveStatement}>
-              <label htmlFor="statement-text">Edit statement</label>
-              <textarea
-                id="statement-text"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                rows={3}
-                required
-              />
-              <button type="submit">Save statement</button>
-            </form>
+            {isImplication ? (
+              <p className="selected-statement">
+                Implication attempt: {selectedNode.statement}
+              </p>
+            ) : (
+              <>
+                <form className="statement-edit-form" onSubmit={saveStatement}>
+                  <label htmlFor="statement-text">Edit statement</label>
+                  <textarea
+                    id="statement-text"
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                    rows={3}
+                    required
+                  />
+                  <button type="submit">Save statement</button>
+                </form>
 
+                <div className="statement-menu-actions">
+                  <button type="button" onClick={() => onCheckFact(selectedNode.id)}>
+                    Check as fact
+                  </button>
+                </div>
+              </>
+            )}
             <div className="statement-menu-actions">
-              <button type="button" onClick={() => onCheckFact(selectedNode.id)}>
-                Check as fact
-              </button>
-              <button
-                type="button"
-                onClick={() => onCheckImplication(selectedNode.id)}
-              >
-                Check implication
-              </button>
               <button
                 type="button"
                 className="danger-button"
-                disabled={graphData.nodes.length === 1}
+                disabled={!isImplication && selectedNode.id === graphData.rootId && onlyStatementRemains}
                 onClick={() => onDelete(selectedNode.id)}
               >
-                Delete statement
+                {isImplication
+                  ? "Delete attempt"
+                  : "Delete statement"}
               </button>
             </div>
-            {graphData.nodes.length === 1 && (
+            {selectedValidation && (
+              <section className="validation-details" aria-label="Validation details">
+                <h3>Validation metadata</h3>
+                <p><strong>Model:</strong> {selectedValidation.model}</p>
+                <p>
+                  <strong>Checked:</strong>{" "}
+                  {new Date(selectedValidation.timestamp).toLocaleString()}
+                </p>
+                <p><strong>Justification:</strong> {selectedValidation.justification}</p>
+              </section>
+            )}
+            {!isImplication && onlyStatementRemains && (
               <p className="statement-menu-hint">
                 At least one statement must remain in the graph.
               </p>

@@ -26,8 +26,15 @@ The `argue-react` client is built and deployed automatically to GitHub Pages
 when changes are pushed to `main`. The workflow also supports manual runs from
 the Actions tab.
 
-The responsive canvas includes a **Statements** menu for editing and deleting
-statements and creating or removing connections, including on touch devices.
+The responsive canvas opens a statement menu by long-press (right-click on
+desktop); on touch devices, tapping a statement twice also opens it. Clicking
+two statements creates an implication-attempt node (`⇒`);
+additional premises can be connected to that same node. Double-click an attempt
+to ask the configured model whether its premises support its conclusion.
+Statement checks retain the model, check time, and justification in the node
+menu. **Canvas settings** groups AI configuration, undo/redo, local save/load,
+and JSON import/export. Graph changes, including AI results and imports, can be
+undone and redone.
 
 Before the first deployment, a repository admin must enable GitHub Pages in
 **Settings → Pages** and set **Build and deployment → Source** to **GitHub
