@@ -106,7 +106,7 @@ const Canvas = ({
       graphData={data}
       nodeCanvasObject={(node, ctx) => {
         const label = node.statement;
-        const fontSize = node.id == data.rootId ? 20 : 10;
+        const fontSize = node.id === data.rootId ? 20 : 10;
         ctx.font = `${fontSize}px Segoe UI`;
         const textWidth = ctx.measureText(label).width;
         const bckgDimensions = [textWidth, fontSize].map(
@@ -114,7 +114,7 @@ const Canvas = ({
         ); // some padding
 
         ctx.fillStyle =
-          node.id == selected?.id
+          node.id === selected?.id
             ? css_val("--selected-node-bg")
             : css_val("--node-bg");
         let padding = 10;
@@ -152,7 +152,7 @@ const Canvas = ({
           delete node.fz;
         } else {
           if (selected) {
-            if (selected.id != node.id) {
+            if (selected.id !== node.id) {
               linkNodes(selected.id, node.id);
             } else {
               directProve(node.id);
@@ -208,7 +208,7 @@ const Canvas = ({
       linkDirectionalParticleWidth={(link) => {
         let source = link.source as Node;
         let target = link.target as Node;
-        return edgeState(source, target) == "none" ? 3 : 5;
+        return edgeState(source, target) === "none" ? 3 : 5;
       }}
       linkCurvature={0.1}
     />
