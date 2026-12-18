@@ -43,7 +43,7 @@ const LandingPage = ({setStatement}: {setStatement: React.Dispatch<React.SetStat
       <p><strong>Click two statements</strong> to create an implication attempt between them. Click additional premises and that attempt to bundle premises into the same attempt.</p>
       <p><strong>Double-click an implication node (⇒)</strong> to ask the AI whether its premises support its conclusion.</p>
       <p>Use <strong>Check as fact</strong> in a statement's menu to ask the AI whether it is true.</p>
-      <p>Open <strong>Canvas settings</strong> to undo or redo, save locally, or import/export the complete graph.</p>
+      <p>Open <strong>Canvas settings</strong> to undo or redo, save locally, import/export the complete graph, or import a Markdown argument source using AI.</p>
       <p><strong>Right-click edge</strong> to remove the edge.</p>
       <p>See, if you can convince the AI of your root statement!</p>
       <h2>NOTE</h2>
